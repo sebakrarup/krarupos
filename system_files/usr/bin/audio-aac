@@ -1,5 +1,6 @@
 #!/bin/bash
 # Pasa el audio de los .mkv a AAC 2.0 192k (como rip-1080p) sin tocar video ni subtítulos.
+# Las pistas que ya son AAC estéreo (o mono) se copian sin recodificar.
 # Uso: audio-aac archivo.mkv [...]   (reemplaza el original)
 if [ $# -eq 0 ] || [ "$1" = -h ] || [ "$1" = --help ]; then
     echo "Uso: audio-aac archivo.mkv [...]  — pasa el audio a AAC 2.0 192k sin tocar video ni subtítulos (reemplaza el original)"
@@ -7,22 +8,30 @@ if [ $# -eq 0 ] || [ "$1" = -h ] || [ "$1" = --help ]; then
 fi
 set -u
 nombre() { case $1 in eng|en) echo Inglés;; spa|es|esp) echo Español;; jpn|ja) echo Japonés;; fra|fre|fr) echo Francés;; *) echo "${1^^}";; esac; }
+duracion() { ffprobe -v error -show_entries format=duration -of csv=p=0 "$1" | cut -d. -f1; }
 for f in "$@"; do
-    tmp="$(dirname "$f")/.$(basename "${f%.mkv}").part.mkv"
+    case $f in *.mkv|*.MKV) ;; *) echo "-- se salta (no es .mkv): $f"; continue ;; esac
+    tmp="$(dirname "$f")/.$(basename "${f%.*}").part.mkv"
     args=(-map 0 -c copy)
-    n=0
-    while IFS=, read -r idx lang; do
-        args+=("-c:a:$n" aac "-b:a:$n" 192k "-filter:a:$n" "aformat=channel_layouts=stereo"
-               "-metadata:s:a:$n" "title=$(nombre "${lang:-und}") AAC 2.0")
+    n=0 cambia=0
+    while IFS=, read -r idx codec ch lang; do
+        if [ "$codec" = aac ] && [ "${ch:-2}" -le 2 ]; then
+            :   # ya sirve: se copia
+        else
+            args+=("-c:a:$n" aac "-b:a:$n" 192k "-filter:a:$n" "aformat=channel_layouts=stereo"
+                   "-metadata:s:a:$n" "title=$(nombre "${lang:-und}") AAC 2.0")
+            cambia=1
+        fi
         n=$((n + 1))
-    done < <(ffprobe -v error -select_streams a -show_entries stream=index:stream_tags=language -of csv=p=0 "$f")
+    done < <(ffprobe -v error -select_streams a -show_entries stream=index,codec_name,channels:stream_tags=language -of csv=p=0 "$f")
+    if [ "$cambia" = 0 ]; then echo "-- ya está en AAC estéreo: $f"; continue; fi
     echo ">> $f"
-    if ffmpeg -nostdin -hide_banner -loglevel error -stats -i "$f" "${args[@]}" \
+    if ffmpeg -nostdin -hide_banner -loglevel error -i "$f" "${args[@]}" \
          -metadata:s BPS= -metadata:s NUMBER_OF_BYTES= -metadata:s NUMBER_OF_FRAMES= \
          -metadata:s DURATION= -metadata:s _STATISTICS_TAGS= -metadata:s _STATISTICS_WRITING_APP= \
          -metadata:s _STATISTICS_WRITING_DATE_UTC= "$tmp" \
-       && [ "$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$tmp" | cut -d. -f1)" = \
-            "$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f" | cut -d. -f1)" ]; then
+       && [ "$(duracion "$tmp")" = "$(duracion "$f")" ] \
+       && [ "$(stat -c %s "$tmp")" -gt $(( $(stat -c %s "$f") / 2 )) ]; then
         mv -f "$tmp" "$f"
     else
         echo "!! falló: $f (original intacto)"; rm -f "$tmp"
