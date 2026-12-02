@@ -30,10 +30,18 @@ for f in "$@"; do
          -metadata:s BPS= -metadata:s NUMBER_OF_BYTES= -metadata:s NUMBER_OF_FRAMES= \
          -metadata:s DURATION= -metadata:s _STATISTICS_TAGS= -metadata:s _STATISTICS_WRITING_APP= \
          -metadata:s _STATISTICS_WRITING_DATE_UTC= "$tmp" \
-       && [ "$(duracion "$tmp")" = "$(duracion "$f")" ] \
-       && [ "$(stat -c %s "$tmp")" -gt $(( $(stat -c %s "$f") / 2 )) ]; then
-        mv -f "$tmp" "$f"
+       ; then
+        d1=$(duracion "$f") d2=$(duracion "$tmp")
+        t1=$(stat -c %s "$f") t2=$(stat -c %s "$tmp")
+        dif=$(( ${d1:-0} - ${d2:-0} )); dif=${dif#-}
+        if [ -z "$d1" ] || [ -z "$d2" ] || [ "$dif" -gt 2 ]; then
+            echo "!! falló: $f (duración $d1 s → $d2 s; original intacto)"; rm -f "$tmp"
+        elif [ "$t2" -le $(( t1 / 4 )) ]; then
+            echo "!! falló: $f (tamaño $t1 → $t2; original intacto)"; rm -f "$tmp"
+        else
+            mv -f "$tmp" "$f"
+        fi
     else
-        echo "!! falló: $f (original intacto)"; rm -f "$tmp"
+        echo "!! falló: $f (error de ffmpeg; original intacto)"; rm -f "$tmp"
     fi
 done
