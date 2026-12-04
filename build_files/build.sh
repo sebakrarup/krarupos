@@ -165,6 +165,9 @@ despues("datetime", modulo("localip", "\U000f0a5f", c(10), showIpv6=False))
 despues("localip", modulo("publicip", "\U000f059f", c(10), timeout=2000))
 cambiar("host", "board")                       # el modelo de la placa en vez del código
 despues("board", modulo("bios", "", c(8)))
+# Secure Boot activado o no (lo pide Easy Anti-Cheat v2, p. ej. Fortnite).
+despues("bios", modulo("bootmgr", "\U000f033e", c(8),
+                       format="{?secure-boot}Enabled{?}{/secure-boot}Disabled{/}"))
 # Cada disco (Physical Disk) con su uso (Disk) abajo: krarupos-fastfetch arma los pares
 # en cada PC; sin él salen todos los discos y después todos los usos.
 despues("disk", modulo("physicaldisk", "\U000f02ca", c(15), hideVirtual=True,
@@ -182,7 +185,7 @@ despues("wm", modulo("wmtheme", "", c(150)), modulo("theme", "\U000f027c", c(
 NOMBRES = {
     "command": "Image", "os": "OS", "kernel": "Kernel", "uptime": "Uptime",
     "datetime": "Date & Time", "localip": "Local IP", "publicip": "Public IP",
-    "board": "Board", "bios": "BIOS", "cpu": "CPU", "gpu": "GPU", "memory": "Memory",
+    "board": "Board", "bios": "BIOS", "bootmgr": "Secure Boot", "cpu": "CPU", "gpu": "GPU", "memory": "Memory",
     "physicaldisk": "Physical Disk", "disk": "Disk", "monitor": "Monitor", "sound": "Sound",
     "battery": "Battery", "gamepad": "Gamepad",
     "de": "DE", "wm": "WM", "wmtheme": "WM Theme", "theme": "Theme", "icons": "Icons",
