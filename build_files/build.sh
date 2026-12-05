@@ -417,17 +417,16 @@ dnf5 install -y darkly
 dnf5 -y copr disable deltacopy/darkly
 test -n "$(find /usr/lib64/qt6/plugins/styles -iname '*darkly*')"
 
-# Wallpaper: la Vía Láctea de KDE con el logo de krarupOS abajo a la izquierda. Paquete aparte
-# para no pisar el original; conserva autor y licencia (CC-BY-SA-4.0).
+# Wallpaper krarupOS: se arma sobre MilkyWay de KDE con el logo de krarupOS abajo a la
+# izquierda; conserva autor y licencia del original (CC-BY-SA-4.0).
 fondo=/usr/share/wallpapers/krarupOS
 cp -a /usr/share/wallpapers/MilkyWay "$fondo"
-mv /usr/share/krarupos/MilkyWay-krarupOS.png "$fondo/contents/images/5120x2880.png"
-# Miniatura del selector de wallpapers: sin esto queda la de la Vía Láctea original
-# y en la lista no se distingue de MilkyWay.
-mv /usr/share/krarupos/MilkyWay-krarupOS-screenshot.png "$fondo/contents/screenshot.png"
+mv /usr/share/krarupos/krarupOS.png "$fondo/contents/images/5120x2880.png"
+# Miniatura propia para el selector de wallpapers (si no, queda la de MilkyWay sin logo).
+mv /usr/share/krarupos/krarupOS-miniatura.png "$fondo/contents/screenshot.png"
 # La vertical (pantallas giradas) también con logo, a la misma escala en pantalla.
-mv /usr/share/krarupos/MilkyWay-krarupOS-vertical.png "$fondo/contents/images/1080x1920.png"
-# Solo queda la Vía Láctea de krarupOS: la original sin logo se quita.
+mv /usr/share/krarupos/krarupOS-vertical.png "$fondo/contents/images/1080x1920.png"
+# Solo queda el wallpaper krarupOS: MilkyWay original (sin logo) se quita.
 rm -rf /usr/share/wallpapers/MilkyWay
 python3 - "$fondo/metadata.json" <<'EOF'
 import json, sys
@@ -442,7 +441,7 @@ json.dump(d, open(p, "w"), ensure_ascii=False, indent=4)
 EOF
 
 # Aspecto global "krarupOS": Breeze oscuro con los íconos, el cursor y el
-# wallpaper (Vía Láctea) de krarupOS. Los usuarios lo pueden cambiar.
+# wallpaper krarupOS. Los usuarios lo pueden cambiar.
 lnf=/usr/share/plasma/look-and-feel/com.krarupos.desktop
 cp -a /usr/share/plasma/look-and-feel/org.kde.breezedark.desktop "$lnf"
 # Se quitan los nombres traducidos para que se vea "krarupOS" en todos los idiomas.
