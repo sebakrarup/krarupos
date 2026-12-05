@@ -425,6 +425,10 @@ mv /usr/share/krarupos/MilkyWay-krarupOS.png "$fondo/contents/images/5120x2880.p
 # Miniatura del selector de wallpapers: sin esto queda la de la Vía Láctea original
 # y en la lista no se distingue de MilkyWay.
 mv /usr/share/krarupos/MilkyWay-krarupOS-screenshot.png "$fondo/contents/screenshot.png"
+# La vertical (pantallas giradas) también con logo, a la misma escala en pantalla.
+mv /usr/share/krarupos/MilkyWay-krarupOS-vertical.png "$fondo/contents/images/1080x1920.png"
+# Solo queda la Vía Láctea de krarupOS: la original sin logo se quita.
+rm -rf /usr/share/wallpapers/MilkyWay
 python3 - "$fondo/metadata.json" <<'EOF'
 import json, sys
 p = sys.argv[1]
