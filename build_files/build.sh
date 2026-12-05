@@ -422,6 +422,9 @@ test -n "$(find /usr/lib64/qt6/plugins/styles -iname '*darkly*')"
 fondo=/usr/share/wallpapers/krarupOS
 cp -a /usr/share/wallpapers/MilkyWay "$fondo"
 mv /usr/share/krarupos/MilkyWay-krarupOS.png "$fondo/contents/images/5120x2880.png"
+# Miniatura del selector de wallpapers: sin esto queda la de la Vía Láctea original
+# y en la lista no se distingue de MilkyWay.
+mv /usr/share/krarupos/MilkyWay-krarupOS-screenshot.png "$fondo/contents/screenshot.png"
 python3 - "$fondo/metadata.json" <<'EOF'
 import json, sys
 p = sys.argv[1]
