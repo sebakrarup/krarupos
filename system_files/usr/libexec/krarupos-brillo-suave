@@ -20,7 +20,8 @@ def call(dest, path, iface, method, params=None, reply=None):
 
 def i2c_bus():
     out = subprocess.run(["ddcutil", "detect", "--brief"], capture_output=True, text=True).stdout
-    m = re.search(r"/dev/i2c-(\d+)", out)
+    # solo bloques "Display N": los "Invalid display" (p. ej. una tele por HDMI) no sirven
+    m = re.search(r"^Display \d+\s*\n\s*I2C bus:\s*/dev/i2c-(\d+)", out, re.M)
     return int(m.group(1)) if m else None
 
 b = i2c_bus()
