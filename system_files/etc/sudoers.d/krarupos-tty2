@@ -1,0 +1,2 @@
+# Botón "TTY2" del panel de krarupOS (/usr/bin/krarupos-tty2): solo "chvt 2", sin contraseña.
+%wheel ALL=(root) NOPASSWD: /usr/bin/chvt 2

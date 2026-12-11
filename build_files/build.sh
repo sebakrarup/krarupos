@@ -21,6 +21,9 @@ gh_api() {
 
 # Copy the contents of system_files/ of the git repo to /
 cp -avf "/ctx/system_files"/. /
+# sudo exige que sus archivos no sean escribibles por otros; 0440 como los de la distro.
+chmod 0440 /etc/sudoers.d/krarupos-tty2
+visudo -cf /etc/sudoers.d/krarupos-tty2
 chmod +x /usr/libexec/krarupos-flatpaks
 
 ### Nombre
@@ -666,7 +669,7 @@ Prepend=$prepend
 IgnoreDefaults=true
 EOF
 
-# Panel: navegador (Firefox), Configuración, Konsole, Dolphin y Mission Center (y Gaming Mode en deck).
+# Panel: navegador (Firefox), Configuración, Konsole, Dolphin, Mission Center (y Gaming Mode en deck) y TTY2.
 for f in /usr/share/plasma/layout-templates/org.kde.plasma.desktop.defaultPanel/contents/layout.js \
     /usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/bazzite-pins.js; do
     [[ -f $f ]] || continue
@@ -680,6 +683,7 @@ pins = [
     "applications:org.kde.konsole.desktop",
     "preferred://filemanager",
     "applications:io.missioncenter.MissionCenter.desktop",
+    "applications:krarupos-tty2.desktop",
 ]
 lista = ",\n".join(f'{" " * 20}"{x}"' for x in pins)
 s, n = re.subn(r'(writeConfig\("launchers", \[)\s*.*?(\s*\]\);)', lambda m: m[1] + "\n" + lista + m[2], s, flags=re.S)

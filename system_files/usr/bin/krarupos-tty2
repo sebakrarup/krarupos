@@ -1,0 +1,5 @@
+#!/bin/bash
+# Botón "TTY2" del panel: cambia a la consola TTY2.
+# chvt necesita root; /etc/sudoers.d/krarupos-tty2 lo permite sin contraseña (solo "chvt 2", grupo wheel).
+sudo -n /usr/bin/chvt 2 2>/dev/null \
+    || notify-send -i cool-retro-term "TTY2" "No se pudo cambiar a la TTY2. Usa Ctrl+Alt+F2."

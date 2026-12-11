@@ -28,7 +28,8 @@ tareas.writeConfig("launchers", [
     "applications:systemsettings.desktop",
     "applications:org.kde.konsole.desktop",
     "preferred://filemanager",
-    "applications:io.missioncenter.MissionCenter.desktop"
+    "applications:io.missioncenter.MissionCenter.desktop",
+    "applications:krarupos-tty2.desktop"
 ])
 
 panel.addWidget("org.kde.plasma.marginsseparator")

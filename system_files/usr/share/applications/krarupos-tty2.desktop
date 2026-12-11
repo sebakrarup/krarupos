@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=TTY2
+Comment=Ir a la consola TTY2
+Exec=/usr/bin/krarupos-tty2
+Icon=cool-retro-term
+Terminal=false
+StartupNotify=false
+Categories=System;
