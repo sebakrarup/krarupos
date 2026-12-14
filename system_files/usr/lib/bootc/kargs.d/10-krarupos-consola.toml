@@ -2,7 +2,7 @@
 # kernel de CachyOS. La de Fedora (8x16) queda diminuta en 4K. vconsole.font
 # manda sobre /etc/vconsole.conf, que escribe el instalador. En un PC real llega
 # antes que la consola de amdgpu; getty@.service.d/50-krarupos-letra.conf la pone
-# al abrir cada TTY.
+# al abrir cada TTY (ter-v24b si la pantalla es de 1080p o menos).
 # vt.default_*: paleta de las TTY igual a la del kernel, salvo el color 7 (el de todo el
 # texto normal) en blanco puro en vez de gris (170,170,170).
 kargs = [

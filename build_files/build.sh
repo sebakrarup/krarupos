@@ -226,7 +226,7 @@ cp /usr/share/dnf5/repos.d/fedora.repo /usr/share/dnf5/repos.d/fedora-updates.re
 # rocm-smi: btop lo necesita para mostrar las GPUs AMD (no en la variante NVIDIA).
 # liquidctl: refrigeración líquida y fuentes (H150i, RM850i); permisos sin root en
 # usr/lib/udev/rules.d/71-liquidctl.rules (Fedora no trae las reglas).
-# terminus-fonts-console: letra grande en las TTY (ter-v32b, kargs.d/10-krarupos-consola.toml).
+# terminus-fonts-console: letra grande en las TTY (ter-v32b, o ter-v24b en 1080p; kargs.d/10-krarupos-consola.toml).
 # gpm: mouse en las TTY (seleccionar y pegar).
 # Videos (Jellyfin): mediainfo, mkvtoolnix (pistas de MKV sin recodificar), yt-dlp.
 # Red: iperf3 (velocidad entre equipos), wol (Wake-on-LAN), nethogs (red por programa).

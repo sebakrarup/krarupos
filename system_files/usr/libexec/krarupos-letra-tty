@@ -1,12 +1,36 @@
 #!/usr/bin/bash
-# Letra grande (ter-v32b) en las TTY que ya tienen getty, cuando fbcon recién toma
-# la consola. Con NVIDIA la toma recién al pasar a una TTY por primera vez: el
-# setfont de getty@ (50-krarupos-letra.conf) corrió una fracción de segundo antes,
-# con la consola todavía "dummy", y systemd-vconsole-setup falla porque tty1 es la
-# de la sesión gráfica. Lo llama 90-krarupos-letra-tty.rules.
+# Letra de las TTY según la pantalla: ter-v24b si la pantalla más chica conectada
+# tiene 1920 px de ancho o menos (1080p, laptops), ter-v32b en el resto (4K, 1440p).
+# fbcon arma la consola con el tamaño de la pantalla más chica.
+#
+# Con un argumento (tty2…) pone la letra en esa TTY: lo usa getty@
+# (50-krarupos-letra.conf) al abrir cada una.
+# Sin argumento la pone en todas las TTY que ya tienen getty, cuando fbcon recién
+# toma la consola: con NVIDIA la toma recién al pasar a una TTY por primera vez y el
+# setfont de getty@ corrió una fracción de segundo antes, con la consola todavía
+# "dummy". Lo llama 90-krarupos-letra-tty.rules.
+
+letra() {
+    local ancho min=
+    for c in /sys/class/drm/card*-*; do
+        [[ $c == *-Writeback-* ]] && continue
+        [[ $(cat "$c/status" 2>/dev/null) == connected ]] || continue
+        ancho=$(head -1 "$c/modes" 2>/dev/null)
+        ancho=${ancho%%x*}
+        [[ $ancho =~ ^[0-9]+$ ]] || continue
+        [[ -z $min || $ancho -lt $min ]] && min=$ancho
+    done
+    if [[ -n $min && $min -le 1920 ]]; then echo ter-v24b; else echo ter-v32b; fi
+}
+
+if [[ -n $1 ]]; then
+    exec setfont -C "/dev/$1" "$(letra)"
+fi
+
 sleep 1
+fuente=$(letra)
 for unidad in $(systemctl list-units --plain --no-legend --state=running 'getty@tty*.service' | awk '{print $1}'); do
     tty=${unidad#getty@}
     tty=${tty%.service}
-    setfont -C "/dev/$tty" ter-v32b || true
+    setfont -C "/dev/$tty" "$fuente" || true
 done
