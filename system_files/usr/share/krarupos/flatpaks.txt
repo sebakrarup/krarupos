@@ -30,7 +30,7 @@ org.darktable.Darktable
 com.spotify.Client
 
 # Juegos
-io.github.ryubing.Ryujinx
+app.ryujinx.Ryujinx
 com.moonlight_stream.Moonlight
 dev.lizardbyte.app.Sunshine
 com.vysp3r.ProtonPlus
