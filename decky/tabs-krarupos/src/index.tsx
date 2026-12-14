@@ -1,7 +1,7 @@
 import { definePlugin, routerHook } from "@decky/api";
 import { findInReactTree, gamepadTabbedPageClasses } from "@decky/ui";
 import { FaFolder } from "react-icons/fa";
-import { PESTANAS_STEAM, COLECCIONES } from "./pestanas";
+import { PESTANAS_STEAM, COLECCIONES, COLECCIONES_SISTEMA } from "./pestanas";
 
 declare const collectionStore: any;
 
@@ -42,7 +42,10 @@ function armarPestanas(tabs: any[], deps: any[]): any[] {
 
   const deSteam = PESTANAS_STEAM.map((id) => tabs.find((t) => t?.id === id)).filter(Boolean);
   const propias = COLECCIONES.map((nombre) => {
-    const col = collectionStore?.userCollections?.find((c: any) => c.displayName === nombre);
+    const idSistema = COLECCIONES_SISTEMA[nombre];
+    const col = idSistema
+      ? collectionStore?.GetCollection?.(idSistema)
+      : collectionStore?.userCollections?.find((c: any) => c.displayName === nombre);
     if (!col) return null;
     const grilla = (
       <Grilla

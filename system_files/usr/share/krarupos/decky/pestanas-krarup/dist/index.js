@@ -86,7 +86,10 @@ function FaFolder (props) {
 // IDs posibles: GreatOnDeck, AllGames, Installed, Favorites, Collections, DesktopApps, Soundtracks
 const PESTANAS_STEAM = [];
 // Colecciones de Steam (por nombre exacto) que se muestran como pestaña, en este orden.
-const COLECCIONES = ["Seba", "xxxx", "AAA", "Nintendo", "Terminados", "Apps"];
+// "Favoritos" es especial: usa la colección interna de favoritos de Steam.
+const COLECCIONES = ["Favoritos", "Seba", "xxxx", "AAA", "Nintendo", "Terminados", "Apps"];
+// Colecciones internas de Steam que se pueden poner en COLECCIONES con este nombre.
+const COLECCIONES_SISTEMA = { Favoritos: "favorite" };
 
 const log = (...a) => console.log("[Pestanas]", ...a);
 // Cachés por componente original: así cada componente envuelto mantiene la misma
@@ -116,7 +119,10 @@ function armarPestanas(tabs, deps) {
     const [eSortBy, setSortBy, showSortingContextMenu] = deps;
     const deSteam = PESTANAS_STEAM.map((id) => tabs.find((t) => t?.id === id)).filter(Boolean);
     const propias = COLECCIONES.map((nombre) => {
-        const col = collectionStore?.userCollections?.find((c) => c.displayName === nombre);
+        const idSistema = COLECCIONES_SISTEMA[nombre];
+        const col = idSistema
+            ? collectionStore?.GetCollection?.(idSistema)
+            : collectionStore?.userCollections?.find((c) => c.displayName === nombre);
         if (!col)
             return null;
         const grilla = (SP_JSX.jsx(Grilla, { collection: col, eSortBy: eSortBy, setSortBy: setSortBy, showSortingContextMenu: showSortingContextMenu }));
