@@ -773,6 +773,11 @@ systemctl --global enable krarupos-letras.service krarupos-letras.path
 # Overlay de rendimiento de Game Mode (nivel 2) con temperaturas, ventilador y el
 # nombre de la GPU en vez de "GAMESCOPE" (usr/libexec/krarupos-mangohud).
 systemctl --global enable krarupos-mangohud.service
+# Sin el demonio del botón de encendido de SteamOS: se trababa usando un núcleo entero. En Game
+# Mode el botón físico no hace nada; suspender y apagar, desde el menú de Steam. En KDE sigue igual.
+# Para recuperarlo: sudo systemctl --global unmask steamos-powerbuttond.service
+systemctl --global mask steamos-powerbuttond.service
+[ "$(readlink /etc/systemd/user/steamos-powerbuttond.service)" = /dev/null ]
 # Escala 100 % en las pantallas nuevas antes de armar el escritorio (usr/libexec/krarupos-escala).
 systemctl --global enable krarupos-escala.service
 # Sensores (RAM, placa) detectados solos en el primer arranque (usr/libexec/krarupos-sensores).
