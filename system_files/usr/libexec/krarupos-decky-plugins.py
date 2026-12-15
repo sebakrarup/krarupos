@@ -2,15 +2,11 @@
 # Instala los plugins de Decky de la lista desde la tienda oficial, igual que
 # Decky (backend/decky_loader/browser.py, _install): última versión, zip
 # verificado con su sha256, extraído en ~/homebrew/plugins y con los mismos
-# dueños. Además los plugins propios de krarupOS que vienen en la imagen
-# (LOCALES). Los que ya estén no se tocan.
+# dueños. Los que ya estén no se tocan.
 # Uso: krarupos-decky-plugins.py <carpeta de plugins> <usuario>
 import hashlib, io, json, os, pwd, shutil, sys, urllib.request, zipfile
 
 PLUGINS = ["CSS Loader", "Animation Changer", "SteamGridDB"]
-# Tabs krarupOS reemplaza a TabMaster, que se comía la memoria (2026-11-02).
-# Código en decky/tabs-krarupos del repo.
-LOCALES = {"Tabs krarupOS": "/usr/share/krarupos/decky/pestanas-krarup"}
 TIENDA = "https://plugins.deckbrew.xyz/plugins"
 ZIPS = "https://cdn.tzatzikiweeb.moe/file/steam-deck-homebrew/versions/{}.zip"
 
@@ -70,12 +66,3 @@ for nombre in PLUGINS:
         z.extractall(carpeta)
     permisos(destino)
     print(f"Instalado {nombre} {version['name']}")
-
-for nombre, origen in LOCALES.items():
-    if nombre in ya:
-        continue
-    destino = os.path.join(carpeta, os.path.basename(origen))
-    shutil.rmtree(destino, ignore_errors=True)
-    shutil.copytree(origen, destino)
-    permisos(destino)
-    print(f"Instalado {nombre} (krarupOS)")
