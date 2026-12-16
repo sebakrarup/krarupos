@@ -641,12 +641,15 @@ favoritos=(
 )
 # Deck: "Gaming Mode" en el menú y en favoritos (después de Steam) en vez del
 # "Return to Gaming Mode" que Bazzite deja en el escritorio de cada usuario nuevo.
+# Guarda las apps abiertas y cierra bien Chrome antes de cambiar (usr/libexec/krarupos-gaming-mode).
 if [[ -x /usr/bin/return-to-gamemode ]]; then
+    test -x /usr/libexec/krarupos-gaming-mode
+    test -x /usr/libexec/plasma-fallback-session-save
     cat >/usr/share/applications/krarupos-gaming-mode.desktop <<'EOF2'
 [Desktop Entry]
 Name=Gaming Mode
 Comment=Volver al modo juego de Steam
-Exec=/usr/bin/return-to-gamemode
+Exec=/usr/libexec/krarupos-gaming-mode
 Icon=steamdeck-gaming-return
 Terminal=false
 Type=Application

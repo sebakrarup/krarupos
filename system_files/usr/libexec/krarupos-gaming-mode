@@ -1,0 +1,29 @@
+#!/usr/bin/bash
+# Botón "Gaming Mode": guarda la lista de apps abiertas de KDE y cierra Chrome
+# con normalidad antes de cambiar. return-to-gamemode corta KDE de golpe y, sin
+# esto, KDE no tiene nada que reabrir al volver. Si algo falla, cambia igual.
+# Reabre las apps solo quien tenga "restaurar la sesión anterior" en KDE.
+log() { logger -t krarupos-gaming-mode -- "$*"; }
+
+if timeout 10 /usr/libexec/plasma-fallback-session-save; then
+    log "guardadas: $(sed -n 's/^appId=//p' ~/.local/state/plasmasessionrestorestaterc 2>/dev/null | tr '\n' ' ')"
+else
+    log "no se pudo guardar la sesión"
+fi
+
+# Proceso principal de Chrome (sin --type=): con TERM guarda pestañas y cookies.
+chrome() { pgrep -u "$UID" -af '^/(app/extra|opt/google/chrome)/chrome( |$)' | grep -v -- '--type=' | cut -d' ' -f1; }
+pids=$(chrome)
+if [[ -n $pids ]]; then
+    kill -TERM $pids 2>/dev/null
+    for _ in $(seq 50); do [[ -z $(chrome) ]] && break; sleep 0.1; done
+    [[ -z $(chrome) ]] && log "Chrome cerrado bien" || log "Chrome no cerró en 5 s"
+fi
+
+[[ $1 == --prueba ]] && exit 0
+
+# Si quedó vivo plasma-shutdown (el que cierra sesión en KDE), startplasma lo espera
+# para siempre y el cambio se queda a medias (visto 2026-12-16).
+pkill -u "$UID" -x plasma-shutdown && log "plasma-shutdown colgado, cerrado"
+
+exec /usr/bin/return-to-gamemode
