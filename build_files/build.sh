@@ -576,8 +576,9 @@ grep -q '^Exec=/usr/libexec/krarupos-montar-iso ' /usr/share/applications/gnome-
 kwriteconfig6 --file /etc/xdg/kwinrc --group Windows --key FocusPolicy FocusFollowsMouse
 # Sin efecto de zoom (lupa): se activaba sin querer con Meta+rueda / Meta+=.
 kwriteconfig6 --file /etc/xdg/kwinrc --group Plugins --key zoomEnabled false
-# Sesión: al entrar, empezar vacía (sin reabrir las apps de la sesión anterior).
-kwriteconfig6 --file /etc/xdg/ksmserverrc --group General --key loginMode emptySession
+# Sesión: al entrar, reabrir las apps que estaban abiertas al salir (explícito, aunque
+# sea lo normal en KDE). En deck, al ir a Gaming Mode las guarda krarupos-gaming-mode.
+kwriteconfig6 --file /etc/xdg/ksmserverrc --group General --key loginMode restorePreviousLogout
 # Apps GTK con el tema Breeze (toma los colores de KDE) en vez de Vapor/Adwaita.
 # settings.ini lo leen las apps del sistema; el gschema lo pasa el portal a
 # las Flatpak, que además necesitan org.gtk.Gtk3theme.Breeze (flatpaks.txt).

@@ -2,7 +2,7 @@
 # Botón "Gaming Mode": guarda la lista de apps abiertas de KDE y cierra Chrome
 # con normalidad antes de cambiar. return-to-gamemode corta KDE de golpe y, sin
 # esto, KDE no tiene nada que reabrir al volver. Si algo falla, cambia igual.
-# Reabre las apps solo quien tenga "restaurar la sesión anterior" en KDE.
+# Al volver las reabre KDE (loginMode=restorePreviousLogout, por defecto en build.sh).
 log() { logger -t krarupos-gaming-mode -- "$*"; }
 
 if timeout 10 /usr/libexec/plasma-fallback-session-save; then
