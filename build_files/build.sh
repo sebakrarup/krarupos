@@ -572,6 +572,10 @@ sed -i -e 's|^Exec=gnome-disk-image-mounter |Exec=/usr/libexec/krarupos-montar-i
     -e '/^TryExec=/d' -e '/^DBusActivatable=/d' \
     /usr/share/applications/gnome-disk-image-mounter.desktop
 grep -q '^Exec=/usr/libexec/krarupos-montar-iso ' /usr/share/applications/gnome-disk-image-mounter.desktop
+# Sin "Escritor de imágenes de disco" en el menú de los ISO: borra el disco que se elija.
+# Para grabar un USB sigue estando Discos (gnome-disks).
+sed -i 's/^\[Desktop Entry\]$/&\nHidden=true/' /usr/share/applications/gnome-disk-image-writer.desktop
+grep -qx 'Hidden=true' /usr/share/applications/gnome-disk-image-writer.desktop
 # Ventanas: el foco sigue al puntero del mouse.
 kwriteconfig6 --file /etc/xdg/kwinrc --group Windows --key FocusPolicy FocusFollowsMouse
 # Sin efecto de zoom (lupa): se activaba sin querer con Meta+rueda / Meta+=.
