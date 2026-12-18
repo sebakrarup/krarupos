@@ -44,8 +44,15 @@ else
     fps_text='# sin nombre de GPU: queda el de MangoHud'
 fi
 
+# El driver de NVIDIA en Linux no entrega la temperatura junction (MangoHud marca 0):
+# con una NVIDIA presente, aunque no sea la principal (laptops), va la del núcleo.
+temp=gpu_junction_temp
+if grep -qsx 0x10de /sys/class/drm/card[0-9]*/device/vendor; then
+    temp=gpu_temp
+fi
+
 mkdir -p "${destino%/*}"
-nuevo=$( { echo "$marca"; sed "s|^@FPS_TEXT@\$|$fps_text|" "$plantilla"; } )
+nuevo=$( { echo "$marca"; sed -e "s|^@FPS_TEXT@\$|$fps_text|" -e "s|^gpu_junction_temp\$|$temp|" "$plantilla"; } )
 if [[ ! -e $destino ]] || [[ $(cat "$destino") != "$nuevo" ]]; then
     printf '%s\n' "$nuevo" > "$destino"
 fi
